@@ -1,10 +1,20 @@
 import { db } from "@/server/db";
 import type { NextApiRequest, NextApiResponse } from "next";
 
-const list = async (_req: NextApiRequest, res: NextApiResponse) => {
+const MAX_LIST = 500;
+
+const list = async (req: NextApiRequest, res: NextApiResponse) => {
+  const raw = req.query.limit;
+  let take = MAX_LIST;
+  if (typeof raw === "string") {
+    const n = Number.parseInt(raw, 10);
+    if (Number.isFinite(n) && n > 0) {
+      take = Math.min(MAX_LIST, n);
+    }
+  }
   const posts = await db.post.findMany({
     orderBy: { createdAt: "desc" },
-    take: 500,
+    take,
   });
   res.status(200).json(posts);
 };

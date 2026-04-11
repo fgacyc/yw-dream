@@ -48,10 +48,14 @@ export default function AdminPage() {
   const { data: posts, isPending: postsLoading } = useQuery({
     queryKey: ["posts"],
     queryFn: fetchPosts,
+    refetchInterval: 5000,
+    staleTime: 4000,
   });
   const { data: spotlight, isPending: spotlightLoading } = useQuery({
     queryKey: ["spotlight"],
     queryFn: fetchSpotlight,
+    refetchInterval: 5000,
+    staleTime: 4000,
   });
 
   const [selectedPostId, setSelectedPostId] = useState<string>("");

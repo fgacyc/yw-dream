@@ -359,17 +359,17 @@ const Ledscreen = () => {
               aria-labelledby="l5-spotlight-title"
             >
               <div
-                className="flex max-h-[92%] w-full max-w-4xl flex-col overflow-hidden bg-[#c0c0c0] shadow-[4px_4px_0_#000] font-['Tahoma','MS_Sans_Serif','Segoe_UI',sans-serif]"
+                className="flex max-h-[92%] w-full max-w-6xl flex-col overflow-hidden bg-[#c0c0c0] shadow-[4px_4px_0_#000] font-['Tahoma','MS_Sans_Serif','Segoe_UI',sans-serif]"
                 style={{
                   borderWidth: 2,
                   borderStyle: "solid",
                   borderColor: "#dfdfdf #404040 #404040 #dfdfdf",
                 }}
               >
-                <div className="flex min-h-[36px] shrink-0 items-center bg-[#000080] px-2 py-1">
+                <div className="flex min-h-[36px] shrink-0 items-center bg-[#000080] px-2 py-2">
                   <span
                     id="l5-spotlight-title"
-                    className="truncate text-2xl font-bold text-white md:text-3xl"
+                    className="truncate text-4xl font-bold text-white"
                   >
                     {spotlightPost.name}
                   </span>
@@ -383,8 +383,8 @@ const Ledscreen = () => {
                       borderColor: "#404040 #dfdfdf #dfdfdf #404040",
                     }}
                   >
-                    <p className="text-3xl leading-tight wrap-break-word whitespace-pre-wrap md:text-4xl">
-                      我想...{spotlightPost.message}
+                    <p className="text-3xl leading-tight md:text-5xl">
+                    我想{spotlightPost.message}
                     </p>
                   </div>
                 </div>
