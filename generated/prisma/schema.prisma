@@ -1,0 +1,32 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Post {
+  id        Int      @id @default(autoincrement())
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  message   String
+
+  spotlightPick LedSpotlight? @relation("LedSpotlightPost")
+
+  @@index([name])
+}
+
+/// Single row (id = 1): which post is enlarged on /L5 when overlay is active
+model LedSpotlight {
+  id             Int     @id @default(1)
+  selectedPostId Int?    @unique
+  overlayActive  Boolean @default(false)
+  selectedPost   Post?   @relation("LedSpotlightPost", fields: [selectedPostId], references: [id], onDelete: SetNull)
+}
