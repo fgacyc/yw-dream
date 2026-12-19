@@ -92,3 +92,18 @@
     opacity: 0;
   }
 }
+
+.soft-wiggle {
+  display: inline-block; /* Required for transform to work on inline elements */
+  animation: softWiggle 2s ease-in-out infinite;
+}
+
+@keyframes softWiggle {
+  0%,
+  100% {
+    transform: rotate(-2.5deg);
+  }
+  50% {
+    transform: rotate(2.5deg);
+  }
+}
