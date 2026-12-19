@@ -14,6 +14,7 @@ const list = async (req: NextApiRequest, res: NextApiResponse) => {
   }
   const posts = await db.post.findMany({
     orderBy: { createdAt: "desc" },
+    where: { hidden: false },
     take,
   });
   res.status(200).json(posts);

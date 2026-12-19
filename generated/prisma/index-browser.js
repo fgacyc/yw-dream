@@ -126,7 +126,8 @@ exports.Prisma.PostScalarFieldEnum = {
   name: 'name',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
-  message: 'message'
+  message: 'message',
+  hidden: 'hidden'
 };
 
 exports.Prisma.LedSpotlightScalarFieldEnum = {
