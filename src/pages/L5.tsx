@@ -23,7 +23,7 @@ type Post = {
 const W = 4000;
 const H = 1000;
 /** Side columns reserved for fixed text (not overlapped by result windows) */
-const SIDE_PANEL_W = 600;
+const SIDE_PANEL_W = 700;
 /** Center strip where LED bg + posts live */
 const CENTER_W = W - 2 * SIDE_PANEL_W;
 
