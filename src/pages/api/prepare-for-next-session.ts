@@ -1,13 +1,17 @@
 import { db } from "@/server/db";
-import type { NextApiRequest, NextApiResponse } from "next";
+
+export const runtime = "edge";
 
 const SPOTLIGHT_ID = 1 as const;
 
-const post = async (req: NextApiRequest, res: NextApiResponse) => {
-  const body = req.body as { confirmation?: boolean };
+const post = async (req: Request) => {
+  const body = (await req.json()) as { confirmation?: boolean };
 
   if (body.confirmation !== true) {
-    return res.status(400).json({ message: "Confirmation is required" });
+    return Response.json(
+      { message: "Confirmation is required" },
+      { status: 400 },
+    );
   }
 
   await db.$transaction([
@@ -21,16 +25,14 @@ const post = async (req: NextApiRequest, res: NextApiResponse) => {
     }),
   ]);
 
-  res.status(200).json({ success: true });
+  return Response.json({ success: true });
 };
 
-const handler = async (req: NextApiRequest, res: NextApiResponse) => {
+export default async function handler(req: Request) {
   switch (req.method) {
     case "POST":
-      return post(req, res);
+      return post(req);
     default:
-      return res.status(405).json({ message: "Method not allowed" });
+      return Response.json({ message: "Method not allowed" }, { status: 405 });
   }
-};
-
-export default handler;
+}

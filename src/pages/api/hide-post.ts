@@ -1,17 +1,18 @@
 import { db } from "@/server/db";
-import type { NextApiRequest, NextApiResponse } from "next";
+
+export const runtime = "edge";
 
 const SPOTLIGHT_ID = 1 as const;
 
-const post = async (req: NextApiRequest, res: NextApiResponse) => {
-  const body = req.body as { id?: number };
+const post = async (req: Request) => {
+  const body = (await req.json()) as { id?: number };
   if (typeof body.id !== "number") {
-    return res.status(400).json({ message: "Invalid id" });
+    return Response.json({ message: "Invalid id" }, { status: 400 });
   }
 
   const existing = await db.post.findUnique({ where: { id: body.id } });
   if (!existing) {
-    return res.status(404).json({ message: "Post not found" });
+    return Response.json({ message: "Post not found" }, { status: 404 });
   }
 
   await db.post.update({
@@ -24,16 +25,14 @@ const post = async (req: NextApiRequest, res: NextApiResponse) => {
     data: { overlayActive: false, selectedPostId: null },
   });
 
-  res.status(200).json({ success: true });
+  return Response.json({ success: true });
 };
 
-const handler = async (req: NextApiRequest, res: NextApiResponse) => {
+export default async function handler(req: Request) {
   switch (req.method) {
     case "POST":
-      return post(req, res);
+      return post(req);
     default:
-      return res.status(405).json({ message: "Method not allowed" });
+      return Response.json({ message: "Method not allowed" }, { status: 405 });
   }
-};
-
-export default handler;
+}

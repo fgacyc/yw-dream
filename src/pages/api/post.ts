@@ -1,12 +1,13 @@
 import { db } from "@/server/db";
-import type { NextApiRequest, NextApiResponse } from "next";
+
+export const runtime = "edge";
 
 const MAX_LIST = 500;
 
-const list = async (req: NextApiRequest, res: NextApiResponse) => {
-  const raw = req.query.limit;
+const list = async (req: Request) => {
+  const raw = new URL(req.url).searchParams.get("limit");
   let take = MAX_LIST;
-  if (typeof raw === "string") {
+  if (raw) {
     const n = Number.parseInt(raw, 10);
     if (Number.isFinite(n) && n > 0) {
       take = Math.min(MAX_LIST, n);
@@ -17,26 +18,27 @@ const list = async (req: NextApiRequest, res: NextApiResponse) => {
     where: { hidden: false },
     take,
   });
-  res.status(200).json(posts);
+  return Response.json(posts);
 };
 
-const post = async (req: NextApiRequest, res: NextApiResponse) => {
-  const { message, name } = req.body as { message: string; name: string };
-  const post = await db.post.create({
+const post = async (req: Request) => {
+  const { message, name } = (await req.json()) as {
+    message: string;
+    name: string;
+  };
+  const created = await db.post.create({
     data: { message, name },
   });
-  res.status(200).json(post);
+  return Response.json(created);
 };
 
-const handler = async (req: NextApiRequest, res: NextApiResponse) => {
+export default async function handler(req: Request) {
   switch (req.method) {
     case "GET":
-      return list(req, res);
+      return list(req);
     case "POST":
-      return post(req, res);
+      return post(req);
     default:
-      return res.status(405).json({ message: "Method not allowed" });
+      return Response.json({ message: "Method not allowed" }, { status: 405 });
   }
-};
-
-export default handler;
+}
