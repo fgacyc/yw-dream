@@ -31,7 +31,7 @@ const CENTER_W = W - 2 * SIDE_PANEL_W;
 const BUBBLE_W = 560;
 const BUBBLE_H = 180;
 
-/** Cards stay this far inside every edge of the canvas */
+/** Cards stay this far inside every edge of the canvas d*/
 const SAFE_PAD = 50;
 
 /** The wall shows only this many wishes. A newer one retires the oldest. */
