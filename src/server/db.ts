@@ -14,15 +14,16 @@ function connectionString() {
   return url.toString();
 }
 
-const createPrismaClient = () =>
-  new PrismaClient({
+export type Db = PrismaClient;
+
+/**
+ * Cloudflare Workers forbid reusing a WebSocket opened by another request,
+ * so each request gets its own client. `$disconnect` relies on `setImmediate`,
+ * which the Edge runtime lacks; the socket closes when the request ends.
+ */
+export function withDb<T>(fn: (db: Db) => Promise<T>): Promise<T> {
+  const db = new PrismaClient({
     adapter: new PrismaNeon({ connectionString: connectionString() }),
   });
-
-const globalForPrisma = globalThis as unknown as {
-  prisma: ReturnType<typeof createPrismaClient> | undefined;
-};
-
-export const db = globalForPrisma.prisma ?? createPrismaClient();
-
-if (env.NODE_ENV !== "production") globalForPrisma.prisma = db;
+  return fn(db);
+}
