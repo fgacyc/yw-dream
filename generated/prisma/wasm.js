@@ -98,7 +98,8 @@ exports.Prisma.PostScalarFieldEnum = {
   name: 'name',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
-  message: 'message'
+  message: 'message',
+  hidden: 'hidden'
 };
 
 exports.Prisma.LedSpotlightScalarFieldEnum = {
@@ -166,7 +167,6 @@ const config = {
     "db"
   ],
   "activeProvider": "postgresql",
-  "postinstall": false,
   "inlineDatasources": {
     "db": {
       "url": {
@@ -175,13 +175,13 @@ const config = {
       }
     }
   },
-  "inlineSchema": "// This is your Prisma schema file,\n// learn more about it in the docs: https://pris.ly/d/prisma-schema\n\ngenerator client {\n  provider = \"prisma-client-js\"\n  output   = \"../generated/prisma\"\n}\n\ndatasource db {\n  provider = \"postgresql\"\n  url      = env(\"DATABASE_URL\")\n}\n\nmodel Post {\n  id        Int      @id @default(autoincrement())\n  name      String\n  createdAt DateTime @default(now())\n  updatedAt DateTime @updatedAt\n  message   String\n\n  spotlightPick LedSpotlight? @relation(\"LedSpotlightPost\")\n\n  @@index([name])\n}\n\n/// Single row (id = 1): which post is enlarged on /L5 when overlay is active\nmodel LedSpotlight {\n  id             Int     @id @default(1)\n  selectedPostId Int?    @unique\n  overlayActive  Boolean @default(false)\n  selectedPost   Post?   @relation(\"LedSpotlightPost\", fields: [selectedPostId], references: [id], onDelete: SetNull)\n}\n",
-  "inlineSchemaHash": "e3b6907f55e1042416a02576ea78717a9637a0f34fdd65bb8e745f864a10645e",
+  "inlineSchema": "// This is your Prisma schema file,\n// learn more about it in the docs: https://pris.ly/d/prisma-schema\n\ngenerator client {\n  provider = \"prisma-client-js\"\n  output   = \"../generated/prisma\"\n}\n\ndatasource db {\n  provider = \"postgresql\"\n  url      = env(\"DATABASE_URL\")\n}\n\nmodel Post {\n  id        Int      @id @default(autoincrement())\n  name      String\n  createdAt DateTime @default(now())\n  updatedAt DateTime @updatedAt\n  message   String\n  hidden    Boolean  @default(false)\n\n  spotlightPick LedSpotlight? @relation(\"LedSpotlightPost\")\n\n  @@index([name])\n}\n\n/// Single row (id = 1): which post is enlarged on /L5 when overlay is active\nmodel LedSpotlight {\n  id             Int     @id @default(1)\n  selectedPostId Int?    @unique\n  overlayActive  Boolean @default(false)\n  selectedPost   Post?   @relation(\"LedSpotlightPost\", fields: [selectedPostId], references: [id], onDelete: SetNull)\n}\n",
+  "inlineSchemaHash": "64f65c1c90c4b877e4abb19f619e4ff7036461353fcc5374f22795d990915710",
   "copyEngine": true
 }
 config.dirname = '/'
 
-config.runtimeDataModel = JSON.parse("{\"models\":{\"Post\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"name\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"updatedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"message\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"spotlightPick\",\"kind\":\"object\",\"type\":\"LedSpotlight\",\"relationName\":\"LedSpotlightPost\"}],\"dbName\":null},\"LedSpotlight\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"selectedPostId\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"overlayActive\",\"kind\":\"scalar\",\"type\":\"Boolean\"},{\"name\":\"selectedPost\",\"kind\":\"object\",\"type\":\"Post\",\"relationName\":\"LedSpotlightPost\"}],\"dbName\":null}},\"enums\":{},\"types\":{}}")
+config.runtimeDataModel = JSON.parse("{\"models\":{\"Post\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"name\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"updatedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"message\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"hidden\",\"kind\":\"scalar\",\"type\":\"Boolean\"},{\"name\":\"spotlightPick\",\"kind\":\"object\",\"type\":\"LedSpotlight\",\"relationName\":\"LedSpotlightPost\"}],\"dbName\":null},\"LedSpotlight\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"selectedPostId\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"overlayActive\",\"kind\":\"scalar\",\"type\":\"Boolean\"},{\"name\":\"selectedPost\",\"kind\":\"object\",\"type\":\"Post\",\"relationName\":\"LedSpotlightPost\"}],\"dbName\":null}},\"enums\":{},\"types\":{}}")
 defineDmmfProperty(exports.Prisma, config.runtimeDataModel)
 config.engineWasm = {
   getRuntime: async () => require('./query_engine_bg.js'),

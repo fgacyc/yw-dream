@@ -1,13 +1,10 @@
-/* eslint-disable @typescript-eslint/no-unsafe-return */
-/* eslint-disable @typescript-eslint/no-unsafe-member-access */
-/* eslint-disable @typescript-eslint/no-unsafe-call */
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
-import { db } from "@/server/db";
-import type { NextApiRequest, NextApiResponse } from "next";
+import { type Db, withDb } from "@/server/db";
+
+export const runtime = "edge";
 
 const SPOTLIGHT_ID = 1 as const;
 
-async function getSpotlightRow() {
+async function getSpotlightRow(db: Db) {
   const row = await db.ledSpotlight.findUnique({
     where: { id: SPOTLIGHT_ID },
     include: { selectedPost: true },
@@ -25,94 +22,96 @@ async function getSpotlightRow() {
   );
 }
 
-const get = async (_req: NextApiRequest, res: NextApiResponse) => {
-  const row = await getSpotlightRow();
-  res.status(200).json({
+const get = async (db: Db) => {
+  const row = await getSpotlightRow(db);
+  return Response.json({
     overlayActive: row.overlayActive,
     selectedPost: row.selectedPost,
   });
 };
 
-const put = async (req: NextApiRequest, res: NextApiResponse) => {
-  const body = req.body as {
-    selectedPostId?: number | null;
-    overlayActive?: boolean;
-  };
-
-  if (
-    body.selectedPostId !== undefined &&
-    body.selectedPostId !== null &&
-    typeof body.selectedPostId !== "number"
-  ) {
-    return res.status(400).json({ message: "Invalid selectedPostId" });
+const put = async (db: Db, req: Request) => {
+  const body = (await req.json().catch(() => null)) as {
+    selectedPostId?: unknown;
+    overlayActive?: unknown;
+  } | null;
+  if (!body) {
+    return Response.json({ message: "Invalid body" }, { status: 400 });
   }
 
-  if (body.selectedPostId != null) {
+  const { selectedPostId, overlayActive } = body;
+  if (
+    selectedPostId !== undefined &&
+    selectedPostId !== null &&
+    typeof selectedPostId !== "number"
+  ) {
+    return Response.json({ message: "Invalid selectedPostId" }, { status: 400 });
+  }
+  if (overlayActive !== undefined && typeof overlayActive !== "boolean") {
+    return Response.json({ message: "Invalid overlayActive" }, { status: 400 });
+  }
+
+  if (selectedPostId != null) {
     const exists = await db.post.findUnique({
-      where: { id: body.selectedPostId },
+      where: { id: selectedPostId },
     });
     if (!exists) {
-      return res.status(400).json({ message: "Post not found" });
+      return Response.json({ message: "Post not found" }, { status: 400 });
     }
   }
 
-  if (body.overlayActive === true && body.selectedPostId == null) {
-    return res
-      .status(400)
-      .json({ message: "Select a post before enabling the spotlight overlay" });
+  if (overlayActive === true && selectedPostId == null) {
+    return Response.json(
+      { message: "Select a post before enabling the spotlight overlay" },
+      { status: 400 },
+    );
   }
 
   const updateData: {
     selectedPostId?: number | null;
     overlayActive?: boolean;
   } = {};
-  if (body.selectedPostId !== undefined) {
-    updateData.selectedPostId = body.selectedPostId;
+  if (selectedPostId !== undefined) {
+    updateData.selectedPostId = selectedPostId;
   }
-  if (body.overlayActive !== undefined) {
-    updateData.overlayActive = body.overlayActive;
+  if (overlayActive !== undefined) {
+    updateData.overlayActive = overlayActive;
   }
 
   const existing = await db.ledSpotlight.findUnique({
     where: { id: SPOTLIGHT_ID },
   });
 
-  let row;
-  if (existing) {
-    row =
-      Object.keys(updateData).length === 0
-        ? await getSpotlightRow()
-        : await db.ledSpotlight.update({
-            where: { id: SPOTLIGHT_ID },
-            data: updateData,
-            include: { selectedPost: true },
-          });
-  } else {
-    row = await db.ledSpotlight.create({
-      data: {
-        id: SPOTLIGHT_ID,
-        selectedPostId: body.selectedPostId ?? null,
-        overlayActive: body.overlayActive ?? false,
-      },
-      include: { selectedPost: true },
-    });
-  }
+  const row = !existing
+    ? await db.ledSpotlight.create({
+        data: {
+          id: SPOTLIGHT_ID,
+          selectedPostId: selectedPostId ?? null,
+          overlayActive: overlayActive ?? false,
+        },
+        include: { selectedPost: true },
+      })
+    : Object.keys(updateData).length === 0
+      ? await getSpotlightRow(db)
+      : await db.ledSpotlight.update({
+          where: { id: SPOTLIGHT_ID },
+          data: updateData,
+          include: { selectedPost: true },
+        });
 
-  res.status(200).json({
+  return Response.json({
     overlayActive: row.overlayActive,
     selectedPost: row.selectedPost,
   });
 };
 
-const handler = async (req: NextApiRequest, res: NextApiResponse) => {
+export default async function handler(req: Request) {
   switch (req.method) {
     case "GET":
-      return get(req, res);
+      return withDb((db) => get(db));
     case "PUT":
-      return put(req, res);
+      return withDb((db) => put(db, req));
     default:
-      return res.status(405).json({ message: "Method not allowed" });
+      return Response.json({ message: "Method not allowed" }, { status: 405 });
   }
-};
-
-export default handler;
+}

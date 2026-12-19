@@ -17,6 +17,7 @@ model Post {
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt
     message   String
+    hidden    Boolean  @default(false)
 
     spotlightPick LedSpotlight? @relation("LedSpotlightPost")
 

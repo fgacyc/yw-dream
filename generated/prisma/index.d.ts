@@ -978,6 +978,7 @@ export namespace Prisma {
     createdAt: Date | null
     updatedAt: Date | null
     message: string | null
+    hidden: boolean | null
   }
 
   export type PostMaxAggregateOutputType = {
@@ -986,6 +987,7 @@ export namespace Prisma {
     createdAt: Date | null
     updatedAt: Date | null
     message: string | null
+    hidden: boolean | null
   }
 
   export type PostCountAggregateOutputType = {
@@ -994,6 +996,7 @@ export namespace Prisma {
     createdAt: number
     updatedAt: number
     message: number
+    hidden: number
     _all: number
   }
 
@@ -1012,6 +1015,7 @@ export namespace Prisma {
     createdAt?: true
     updatedAt?: true
     message?: true
+    hidden?: true
   }
 
   export type PostMaxAggregateInputType = {
@@ -1020,6 +1024,7 @@ export namespace Prisma {
     createdAt?: true
     updatedAt?: true
     message?: true
+    hidden?: true
   }
 
   export type PostCountAggregateInputType = {
@@ -1028,6 +1033,7 @@ export namespace Prisma {
     createdAt?: true
     updatedAt?: true
     message?: true
+    hidden?: true
     _all?: true
   }
 
@@ -1123,6 +1129,7 @@ export namespace Prisma {
     createdAt: Date
     updatedAt: Date
     message: string
+    hidden: boolean
     _count: PostCountAggregateOutputType | null
     _avg: PostAvgAggregateOutputType | null
     _sum: PostSumAggregateOutputType | null
@@ -1150,6 +1157,7 @@ export namespace Prisma {
     createdAt?: boolean
     updatedAt?: boolean
     message?: boolean
+    hidden?: boolean
     spotlightPick?: boolean | Post$spotlightPickArgs<ExtArgs>
   }, ExtArgs["result"]["post"]>
 
@@ -1159,6 +1167,7 @@ export namespace Prisma {
     createdAt?: boolean
     updatedAt?: boolean
     message?: boolean
+    hidden?: boolean
   }, ExtArgs["result"]["post"]>
 
   export type PostSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -1167,6 +1176,7 @@ export namespace Prisma {
     createdAt?: boolean
     updatedAt?: boolean
     message?: boolean
+    hidden?: boolean
   }, ExtArgs["result"]["post"]>
 
   export type PostSelectScalar = {
@@ -1175,9 +1185,10 @@ export namespace Prisma {
     createdAt?: boolean
     updatedAt?: boolean
     message?: boolean
+    hidden?: boolean
   }
 
-  export type PostOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "createdAt" | "updatedAt" | "message", ExtArgs["result"]["post"]>
+  export type PostOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "createdAt" | "updatedAt" | "message" | "hidden", ExtArgs["result"]["post"]>
   export type PostInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     spotlightPick?: boolean | Post$spotlightPickArgs<ExtArgs>
   }
@@ -1195,6 +1206,7 @@ export namespace Prisma {
       createdAt: Date
       updatedAt: Date
       message: string
+      hidden: boolean
     }, ExtArgs["result"]["post"]>
     composites: {}
   }
@@ -1624,6 +1636,7 @@ export namespace Prisma {
     readonly createdAt: FieldRef<"Post", 'DateTime'>
     readonly updatedAt: FieldRef<"Post", 'DateTime'>
     readonly message: FieldRef<"Post", 'String'>
+    readonly hidden: FieldRef<"Post", 'Boolean'>
   }
     
 
@@ -3157,7 +3170,8 @@ export namespace Prisma {
     name: 'name',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt',
-    message: 'message'
+    message: 'message',
+    hidden: 'hidden'
   };
 
   export type PostScalarFieldEnum = (typeof PostScalarFieldEnum)[keyof typeof PostScalarFieldEnum]
@@ -3276,6 +3290,7 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"Post"> | Date | string
     updatedAt?: DateTimeFilter<"Post"> | Date | string
     message?: StringFilter<"Post"> | string
+    hidden?: BoolFilter<"Post"> | boolean
     spotlightPick?: XOR<LedSpotlightNullableScalarRelationFilter, LedSpotlightWhereInput> | null
   }
 
@@ -3285,6 +3300,7 @@ export namespace Prisma {
     createdAt?: SortOrder
     updatedAt?: SortOrder
     message?: SortOrder
+    hidden?: SortOrder
     spotlightPick?: LedSpotlightOrderByWithRelationInput
   }
 
@@ -3297,6 +3313,7 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"Post"> | Date | string
     updatedAt?: DateTimeFilter<"Post"> | Date | string
     message?: StringFilter<"Post"> | string
+    hidden?: BoolFilter<"Post"> | boolean
     spotlightPick?: XOR<LedSpotlightNullableScalarRelationFilter, LedSpotlightWhereInput> | null
   }, "id">
 
@@ -3306,6 +3323,7 @@ export namespace Prisma {
     createdAt?: SortOrder
     updatedAt?: SortOrder
     message?: SortOrder
+    hidden?: SortOrder
     _count?: PostCountOrderByAggregateInput
     _avg?: PostAvgOrderByAggregateInput
     _max?: PostMaxOrderByAggregateInput
@@ -3322,6 +3340,7 @@ export namespace Prisma {
     createdAt?: DateTimeWithAggregatesFilter<"Post"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"Post"> | Date | string
     message?: StringWithAggregatesFilter<"Post"> | string
+    hidden?: BoolWithAggregatesFilter<"Post"> | boolean
   }
 
   export type LedSpotlightWhereInput = {
@@ -3376,6 +3395,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     message: string
+    hidden?: boolean
     spotlightPick?: LedSpotlightCreateNestedOneWithoutSelectedPostInput
   }
 
@@ -3385,6 +3405,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     message: string
+    hidden?: boolean
     spotlightPick?: LedSpotlightUncheckedCreateNestedOneWithoutSelectedPostInput
   }
 
@@ -3393,6 +3414,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     message?: StringFieldUpdateOperationsInput | string
+    hidden?: BoolFieldUpdateOperationsInput | boolean
     spotlightPick?: LedSpotlightUpdateOneWithoutSelectedPostNestedInput
   }
 
@@ -3402,6 +3424,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     message?: StringFieldUpdateOperationsInput | string
+    hidden?: BoolFieldUpdateOperationsInput | boolean
     spotlightPick?: LedSpotlightUncheckedUpdateOneWithoutSelectedPostNestedInput
   }
 
@@ -3411,6 +3434,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     message: string
+    hidden?: boolean
   }
 
   export type PostUpdateManyMutationInput = {
@@ -3418,6 +3442,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     message?: StringFieldUpdateOperationsInput | string
+    hidden?: BoolFieldUpdateOperationsInput | boolean
   }
 
   export type PostUncheckedUpdateManyInput = {
@@ -3426,6 +3451,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     message?: StringFieldUpdateOperationsInput | string
+    hidden?: BoolFieldUpdateOperationsInput | boolean
   }
 
   export type LedSpotlightCreateInput = {
@@ -3506,6 +3532,11 @@ export namespace Prisma {
     not?: NestedDateTimeFilter<$PrismaModel> | Date | string
   }
 
+  export type BoolFilter<$PrismaModel = never> = {
+    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
+    not?: NestedBoolFilter<$PrismaModel> | boolean
+  }
+
   export type LedSpotlightNullableScalarRelationFilter = {
     is?: LedSpotlightWhereInput | null
     isNot?: LedSpotlightWhereInput | null
@@ -3517,6 +3548,7 @@ export namespace Prisma {
     createdAt?: SortOrder
     updatedAt?: SortOrder
     message?: SortOrder
+    hidden?: SortOrder
   }
 
   export type PostAvgOrderByAggregateInput = {
@@ -3529,6 +3561,7 @@ export namespace Prisma {
     createdAt?: SortOrder
     updatedAt?: SortOrder
     message?: SortOrder
+    hidden?: SortOrder
   }
 
   export type PostMinOrderByAggregateInput = {
@@ -3537,6 +3570,7 @@ export namespace Prisma {
     createdAt?: SortOrder
     updatedAt?: SortOrder
     message?: SortOrder
+    hidden?: SortOrder
   }
 
   export type PostSumOrderByAggregateInput = {
@@ -3591,6 +3625,14 @@ export namespace Prisma {
     _max?: NestedDateTimeFilter<$PrismaModel>
   }
 
+  export type BoolWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
+    not?: NestedBoolWithAggregatesFilter<$PrismaModel> | boolean
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedBoolFilter<$PrismaModel>
+    _max?: NestedBoolFilter<$PrismaModel>
+  }
+
   export type IntNullableFilter<$PrismaModel = never> = {
     equals?: number | IntFieldRefInput<$PrismaModel> | null
     in?: number[] | ListIntFieldRefInput<$PrismaModel> | null
@@ -3600,11 +3642,6 @@ export namespace Prisma {
     gt?: number | IntFieldRefInput<$PrismaModel>
     gte?: number | IntFieldRefInput<$PrismaModel>
     not?: NestedIntNullableFilter<$PrismaModel> | number | null
-  }
-
-  export type BoolFilter<$PrismaModel = never> = {
-    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
-    not?: NestedBoolFilter<$PrismaModel> | boolean
   }
 
   export type PostNullableScalarRelationFilter = {
@@ -3661,14 +3698,6 @@ export namespace Prisma {
     _max?: NestedIntNullableFilter<$PrismaModel>
   }
 
-  export type BoolWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
-    not?: NestedBoolWithAggregatesFilter<$PrismaModel> | boolean
-    _count?: NestedIntFilter<$PrismaModel>
-    _min?: NestedBoolFilter<$PrismaModel>
-    _max?: NestedBoolFilter<$PrismaModel>
-  }
-
   export type LedSpotlightCreateNestedOneWithoutSelectedPostInput = {
     create?: XOR<LedSpotlightCreateWithoutSelectedPostInput, LedSpotlightUncheckedCreateWithoutSelectedPostInput>
     connectOrCreate?: LedSpotlightCreateOrConnectWithoutSelectedPostInput
@@ -3687,6 +3716,10 @@ export namespace Prisma {
 
   export type DateTimeFieldUpdateOperationsInput = {
     set?: Date | string
+  }
+
+  export type BoolFieldUpdateOperationsInput = {
+    set?: boolean
   }
 
   export type LedSpotlightUpdateOneWithoutSelectedPostNestedInput = {
@@ -3721,10 +3754,6 @@ export namespace Prisma {
     create?: XOR<PostCreateWithoutSpotlightPickInput, PostUncheckedCreateWithoutSpotlightPickInput>
     connectOrCreate?: PostCreateOrConnectWithoutSpotlightPickInput
     connect?: PostWhereUniqueInput
-  }
-
-  export type BoolFieldUpdateOperationsInput = {
-    set?: boolean
   }
 
   export type PostUpdateOneWithoutSpotlightPickNestedInput = {
@@ -3779,6 +3808,11 @@ export namespace Prisma {
     gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
     gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
     not?: NestedDateTimeFilter<$PrismaModel> | Date | string
+  }
+
+  export type NestedBoolFilter<$PrismaModel = never> = {
+    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
+    not?: NestedBoolFilter<$PrismaModel> | boolean
   }
 
   export type NestedIntWithAggregatesFilter<$PrismaModel = never> = {
@@ -3839,6 +3873,14 @@ export namespace Prisma {
     _max?: NestedDateTimeFilter<$PrismaModel>
   }
 
+  export type NestedBoolWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
+    not?: NestedBoolWithAggregatesFilter<$PrismaModel> | boolean
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedBoolFilter<$PrismaModel>
+    _max?: NestedBoolFilter<$PrismaModel>
+  }
+
   export type NestedIntNullableFilter<$PrismaModel = never> = {
     equals?: number | IntFieldRefInput<$PrismaModel> | null
     in?: number[] | ListIntFieldRefInput<$PrismaModel> | null
@@ -3848,11 +3890,6 @@ export namespace Prisma {
     gt?: number | IntFieldRefInput<$PrismaModel>
     gte?: number | IntFieldRefInput<$PrismaModel>
     not?: NestedIntNullableFilter<$PrismaModel> | number | null
-  }
-
-  export type NestedBoolFilter<$PrismaModel = never> = {
-    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
-    not?: NestedBoolFilter<$PrismaModel> | boolean
   }
 
   export type NestedIntNullableWithAggregatesFilter<$PrismaModel = never> = {
@@ -3880,14 +3917,6 @@ export namespace Prisma {
     gt?: number | FloatFieldRefInput<$PrismaModel>
     gte?: number | FloatFieldRefInput<$PrismaModel>
     not?: NestedFloatNullableFilter<$PrismaModel> | number | null
-  }
-
-  export type NestedBoolWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
-    not?: NestedBoolWithAggregatesFilter<$PrismaModel> | boolean
-    _count?: NestedIntFilter<$PrismaModel>
-    _min?: NestedBoolFilter<$PrismaModel>
-    _max?: NestedBoolFilter<$PrismaModel>
   }
 
   export type LedSpotlightCreateWithoutSelectedPostInput = {
@@ -3931,6 +3960,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     message: string
+    hidden?: boolean
   }
 
   export type PostUncheckedCreateWithoutSpotlightPickInput = {
@@ -3939,6 +3969,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     message: string
+    hidden?: boolean
   }
 
   export type PostCreateOrConnectWithoutSpotlightPickInput = {
@@ -3962,6 +3993,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     message?: StringFieldUpdateOperationsInput | string
+    hidden?: BoolFieldUpdateOperationsInput | boolean
   }
 
   export type PostUncheckedUpdateWithoutSpotlightPickInput = {
@@ -3970,6 +4002,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     message?: StringFieldUpdateOperationsInput | string
+    hidden?: BoolFieldUpdateOperationsInput | boolean
   }
 
 
