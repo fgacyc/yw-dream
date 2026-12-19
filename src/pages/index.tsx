@@ -30,7 +30,7 @@ export default function Home() {
       <Head>
         <title>许愿池 | FGACYC</title>
         <meta name="description" content="许愿池 | FGACYC" />
-        <link rel="icon" href="/favicon.ico" />
+        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
       </Head>
       <main className="flex min-h-screen flex-col items-center bg-[url('/phone_bg.jpg')] bg-cover bg-center px-5 py-12">
         <Logo className="mt-3 h-auto w-full" />
