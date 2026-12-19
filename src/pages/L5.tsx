@@ -23,7 +23,7 @@ type Post = {
 const W = 4000;
 const H = 1000;
 /** Side columns reserved for fixed text (not overlapped by result windows) */
-const SIDE_PANEL_W = 0;
+const SIDE_PANEL_W = 600;
 /** Center strip where LED bg + posts live */
 const CENTER_W = W - 2 * SIDE_PANEL_W;
 
@@ -34,42 +34,13 @@ const BUBBLE_H = 180;
 /** Cards stay this far inside every edge of the canvas */
 const SAFE_PAD = 50;
 
-/** This many cards each take a free cell. Later cards may overlap. */
-const NON_OVERLAP_LIMIT = 30;
+/** The wall shows only this many wishes. A newer one retires the oldest. */
+const WALL_LIMIT = 35;
 
 /** Bumped when layout bounds change so stored coords stay valid */
-const POSITIONS_STORAGE_KEY = "l5-post-positions-v5-no-overlap";
+const POSITIONS_STORAGE_KEY = "l5-post-positions-v7-random";
 
 type Point = { left: number; top: number };
-
-/** Cells spread across the safe area. 6×5 fits this canvas exactly. */
-function layoutSlots(): { slots: Point[]; jitterX: number } {
-  const innerW = CENTER_W - SAFE_PAD * 2;
-  const innerH = H - SAFE_PAD * 2;
-  const cols = Math.max(1, Math.floor(innerW / BUBBLE_W));
-  const rows = Math.max(1, Math.floor(innerH / BUBBLE_H));
-  const gapX = cols > 1 ? (innerW - cols * BUBBLE_W) / (cols - 1) : 0;
-  const gapY = rows > 1 ? (innerH - rows * BUBBLE_H) / (rows - 1) : 0;
-  const slots: Point[] = [];
-  for (let row = 0; row < rows; row++) {
-    for (let col = 0; col < cols; col++) {
-      slots.push({
-        left: SAFE_PAD + col * (BUBBLE_W + gapX),
-        top: SAFE_PAD + row * (BUBBLE_H + gapY),
-      });
-    }
-  }
-  return { slots, jitterX: Math.max(0, gapX / 2 - 8) };
-}
-
-function rectsOverlap(a: Point, b: Point) {
-  return (
-    a.left < b.left + BUBBLE_W &&
-    a.left + BUBBLE_W > b.left &&
-    a.top < b.top + BUBBLE_H &&
-    a.top + BUBBLE_H > b.top
-  );
-}
 
 function randomPosition(): Point {
   return {
@@ -80,18 +51,17 @@ function randomPosition(): Point {
   };
 }
 
-function placeCard(existing: Point[]): Point {
-  if (existing.length >= NON_OVERLAP_LIMIT) return randomPosition();
-  const { slots, jitterX } = layoutSlots();
-  const free = slots.filter(
-    (slot) => !existing.some((other) => rectsOverlap(slot, other)),
-  );
-  const slot = free[Math.floor(Math.random() * free.length)];
-  if (!slot) return randomPosition();
-  return {
-    left: slot.left + (Math.random() * 2 - 1) * jitterX,
-    top: slot.top,
-  };
+function newestPosts(posts: Post[], limit: number): Post[] {
+  return [...posts]
+    .sort((a, b) => {
+      const aTime = Date.parse(a.createdAt);
+      const bTime = Date.parse(b.createdAt);
+      if (Number.isFinite(aTime) && Number.isFinite(bTime) && aTime !== bTime) {
+        return bTime - aTime;
+      }
+      return b.id - a.id;
+    })
+    .slice(0, limit);
 }
 
 /**
@@ -151,7 +121,7 @@ function persistPositions(map: Map<number, { left: number; top: number }>) {
 }
 
 async function fetchPosts(): Promise<Post[]> {
-  const res = await fetch("/api/post");
+  const res = await fetch(`/api/post?limit=${WALL_LIMIT}`);
   if (!res.ok) throw new Error("Failed to load posts");
   return res.json() as Promise<Post[]>;
 }
@@ -210,16 +180,16 @@ const Ledscreen = () => {
     isError,
     error,
   } = useQuery({
-    queryKey: ["posts"],
+    queryKey: ["posts", "l5", WALL_LIMIT],
     queryFn: fetchPosts,
-    refetchInterval: useMock ? false : 5000,
+    refetchInterval: useMock ? false : 4000,
     enabled: !useMock,
   });
 
   const { data: spotlight } = useQuery({
     queryKey: ["spotlight"],
     queryFn: fetchSpotlight,
-    refetchInterval: useMock ? false : 5000,
+    refetchInterval: useMock ? false : 4000,
     enabled: !useMock,
   });
 
@@ -239,18 +209,27 @@ const Ledscreen = () => {
     });
   }
 
-  const pending = list
-    .filter((p) => !positionsRef.current.has(p.id))
-    .sort((a, b) => a.id - b.id);
-  let appended = false;
-  for (const p of pending) {
-    positionsRef.current.set(
-      p.id,
-      placeCard([...positionsRef.current.values()]),
-    );
-    appended = true;
+  const newest = newestPosts(list, WALL_LIMIT);
+  const wall =
+    spotlightPost && !newest.some((post) => post.id === spotlightPost.id)
+      ? [...newest, spotlightPost]
+      : newest;
+  const visibleIds = new Set(wall.map((post) => post.id));
+  let layoutChanged = false;
+  for (const id of positionsRef.current.keys()) {
+    if (!visibleIds.has(id)) {
+      positionsRef.current.delete(id);
+      layoutChanged = true;
+    }
   }
-  if (appended) {
+  const pending = wall
+    .filter((post) => !positionsRef.current.has(post.id))
+    .sort((a, b) => a.id - b.id);
+  for (const post of pending) {
+    positionsRef.current.set(post.id, randomPosition());
+    layoutChanged = true;
+  }
+  if (layoutChanged) {
     persistPositions(positionsRef.current);
   }
 
@@ -259,7 +238,7 @@ const Ledscreen = () => {
       <Head>
         <title>LED 墙 | 许愿池 | FGACYC</title>
       </Head>
-      <div className="min-h-screen overflow-auto bg-[#012e7a]">
+      <div className="min-h-screen overflow-auto bg-[url('/led.jpg')] bg-cover bg-center">
         <div
           className="relative shrink-0 overflow-hidden"
           style={{ width: W, height: H }}
@@ -308,7 +287,7 @@ const Ledscreen = () => {
               </div>
             ) : null}
             {useMock || (!isPending && !isError)
-              ? list.map((post) => {
+              ? wall.map((post) => {
                   const pos = positionsRef.current.get(post.id);
                   if (!pos) return null;
                   return (
@@ -336,7 +315,7 @@ const Ledscreen = () => {
 
           {/* Side panels above center (z-30); QR on the left */}
           <div
-            className="absolute top-0 left-0 z-30 flex h-full flex-col items-center justify-center overflow-hidden bg-[#012e7a]"
+            className="absolute top-0 left-0 z-30 flex h-full flex-col items-center justify-center overflow-hidden bg-transparent"
             style={{ width: SIDE_PANEL_W }}
           >
             <Image
@@ -349,7 +328,7 @@ const Ledscreen = () => {
             />
           </div>
           <div
-            className="absolute top-0 right-0 z-30 flex h-full flex-col items-center justify-center overflow-hidden bg-[#012e7a]"
+            className="absolute top-0 right-0 z-30 flex h-full flex-col items-center justify-center overflow-hidden bg-transparent"
             style={{ width: SIDE_PANEL_W }}
           >
             <Image
